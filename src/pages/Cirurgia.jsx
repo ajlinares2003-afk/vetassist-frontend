@@ -859,6 +859,7 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
   const [mForm, setMForm] = useState({ tempo_minutos: "", frequencia_cardiaca: "", frequencia_respiratoria: "", temperatura: "", spo2: "", pas: "", pad: "" });
   const [sugerindoProtocolo, setSugerindoProtocolo] = useState(false);
   const [avisoProtocolo, setAvisoProtocolo] = useState("");
+  const [confirmarSalvarIa, setConfirmarSalvarIa] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -959,9 +960,10 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
     }
   };
 
-  const salvarFicha = async () => {
+  const salvarFicha = async (forcar = false) => {
     const pendentesIa = Object.values(texto).some((v) => String(v).includes("[sugestão IA]"));
-    if (pendentesIa && !window.confirm("Há linhas da sugestão da IA ainda não conferidas nos campos do protocolo. Salvar mesmo assim?")) return;
+    if (pendentesIa && !forcar) { setConfirmarSalvarIa(true); return; }
+    setConfirmarSalvarIa(false);
     setErro(""); setSalvando(true);
     try {
       const r2 = await api.post("/cirurgias/fichas-anestesicas", { cirurgia_id: cirurgia.id, ...texto }, cfg());
@@ -1119,8 +1121,25 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
           ))}
         </div>
 
+        {confirmarSalvarIa && (
+          <div onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmarSalvarIa(false); }}
+            style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, padding: 16 }}>
+            <div role="dialog" aria-modal="true" style={{ background: "#fff", borderRadius: 16, padding: "22px 24px", maxWidth: 460, width: "100%", boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
+              <h4 style={{ margin: "0 0 8px", fontSize: 17, color: "#0f172a", display: "flex", alignItems: "center", gap: 8 }}>
+                <MdWarning color="#b45309" size={22} /> Confira antes de salvar
+              </h4>
+              <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.55, color: "#334155" }}>
+                Alguns campos do protocolo ainda têm linhas da sugestão da IA que não foram conferidas. Revise cada linha, doses e via, e retire o marcador <b>[sugestão IA]</b>. Se preferir, pode salvar assim mesmo.
+              </p>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, flexWrap: "wrap" }}>
+                <button type="button" className="cx-btn cinza" onClick={() => setConfirmarSalvarIa(false)}>Revisar campos</button>
+                <button type="button" className="cx-btn verde" onClick={() => salvarFicha(true)}>Salvar mesmo assim</button>
+              </div>
+            </div>
+          </div>
+        )}
         <div className="cx-fim no-print" style={{ marginTop: 14 }}>
-          <button type="button" className="cx-btn verde" onClick={salvarFicha} disabled={salvando}>{salvando ? "Salvando..." : "Salvar ficha anestésica"}</button>
+          <button type="button" className="cx-btn verde" onClick={() => salvarFicha()} disabled={salvando}>{salvando ? "Salvando..." : "Salvar ficha anestésica"}</button>
         </div>
 
         <div className="cx-grupo">Monitoramento transoperatório</div>
