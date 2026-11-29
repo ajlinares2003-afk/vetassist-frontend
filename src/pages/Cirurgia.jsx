@@ -1037,15 +1037,9 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
 
         {erro && <div className="cx-msg erro"><MdErrorOutline size={20} /> {erro}</div>}
 
-        {paciente && (
+        {cirurgia.classificacao_asa && (
           <div className="cx-paciente">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <span className="cx-av" style={{ width: 34, height: 34, backgroundColor: bg }}><Icone size={18} color={cor} /></span>
-              <b>{paciente.nome}</b> ({paciente.codigo})
-            </span>
-            <span>{[paciente.especie, paciente.raca].filter(Boolean).join(" · ")}</span>
-            <span><MdPerson size={14} /> {paciente.tutor_nome || "-"}</span>
-            <span>{cirurgia.classificacao_asa}</span>
+            <span><b>Classificação:</b> {cirurgia.classificacao_asa}</span>
           </div>
         )}
 
