@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MdLocalHospital, MdAutoAwesome, MdAdd, MdClose, MdEdit, MdRefresh, MdSearch, MdPlayArrow, MdCheckCircle, MdPrint, MdWarning, MdMedication, MdErrorOutline, MdPerson, MdVisibility } from "react-icons/md";
 import { FaDog, FaCat, FaHorse, FaDove, FaFish, FaFrog, FaBug } from "react-icons/fa";
@@ -842,6 +842,13 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
   const [ficha, setFicha] = useState(null);
   const [texto, setTexto] = useState({ protocolo_mpa: "", protocolo_inducao: "", protocolo_manutencao: "", fluidoterapia: "" });
   const [monit, setMonit] = useState([]);
+  const refMonit = useRef(null);
+  const refTempo = useRef(null);
+  const [anestesista, setAnestesista] = useState({ nome: "", crmv: "" });
+  const [veterinarios, setVeterinarios] = useState([]);
+  useEffect(() => {
+    api.get("/cirurgias/usuarios/veterinarios", cfg()).then((r) => setVeterinarios(r.data || [])).catch(() => setVeterinarios([]));
+  }, []);
   const [peso, setPeso] = useState("");
   const [farmacoId, setFarmacoId] = useState("");
   const [dose, setDose] = useState("");
@@ -920,6 +927,10 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
       const r2 = await api.post("/cirurgias/fichas-anestesicas", { cirurgia_id: cirurgia.id, ...texto }, cfg());
       setFicha(r2.data);
       onAviso("Ficha anestésica salva.");
+      setTimeout(() => {
+        refMonit.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        refTempo.current?.focus();
+      }, 80);
     } catch (e) { setErro(erroApi(e, "Erro ao salvar a ficha anestésica.")); }
     finally { setSalvando(false); }
   };
@@ -1079,10 +1090,10 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
           </div>
         ) : <div style={{ fontSize: 13, color: "#64748b" }}>{ficha ? "Nenhuma aferição registrada." : "Salve a ficha para registrar as aferições."}</div>}
 
-        <div className="no-print" style={{ marginTop: 12 }}>
+        <div className="no-print" ref={refMonit} style={{ marginTop: 12 }}>
           <div className="cx-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 8 }}>
             {[["tempo_minutos", "Tempo (min)"], ["frequencia_cardiaca", "FC"], ["frequencia_respiratoria", "FR"], ["temperatura", "Temp °C"], ["spo2", "SpO₂ %"], ["pas", "PAS"], ["pad", "PAD"]].map(([k, l]) => (
-              <div key={k}><label className="cx-label">{l}</label><input className="cx-input" inputMode="decimal" value={mForm[k]} onChange={(e) => setMForm({ ...mForm, [k]: e.target.value })} /></div>
+              <div key={k}><label className="cx-label">{l}</label><input ref={k === "tempo_minutos" ? refTempo : undefined} className="cx-input" inputMode="decimal" value={mForm[k]} onChange={(e) => setMForm({ ...mForm, [k]: e.target.value })} /></div>
             ))}
           </div>
           <div style={{ marginTop: 10, display: "flex", justifyContent: "flex-end" }}>
@@ -1092,8 +1103,17 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
 
         <div className="cx-assina">
           <div style={{ borderTop: "1px solid #9ca3af", width: 260, margin: "0 auto 8px" }} />
-          <div style={{ fontWeight: 700, color: "#111827", fontSize: 14 }}>Médico(a) Veterinário(a) anestesista</div>
-          <div style={{ fontSize: 12, color: "#6b7280" }}>CRMV Responsável</div>
+          <select className="cx-select no-print" style={{ marginBottom: 6 }} value="" onChange={(e) => {
+            const v = veterinarios.find((x) => String(x.id) === e.target.value);
+            if (v) setAnestesista({ nome: v.nome || "", crmv: v.crmv || "" });
+          }}>
+            <option value="">Selecionar anestesista cadastrado...</option>
+            {veterinarios.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
+          </select>
+          <input className="cx-input" style={{ textAlign: "center", fontWeight: 700 }} placeholder="Nome do(a) médico(a) veterinário(a) anestesista"
+            value={anestesista.nome} onChange={(e) => setAnestesista({ ...anestesista, nome: e.target.value })} />
+          <input className="cx-input" style={{ textAlign: "center", fontSize: 12, marginTop: 4 }} placeholder="CRMV"
+            value={anestesista.crmv} onChange={(e) => setAnestesista({ ...anestesista, crmv: e.target.value })} />
         </div>
 
         <div className="cx-fim no-print">
