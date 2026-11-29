@@ -82,6 +82,12 @@ const inputParaISO = (v) => (v ? new Date(v).toISOString() : null);
 
 /* ---------- cálculo de dose por peso ---------- */
 const num = (v) => (v === "" || v === null || v === undefined ? NaN : Number(String(v).replace(",", ".")));
+// Converte "ASA III - ..." em 3 (0 se não identificado).
+const asaNumero = (texto) => {
+  const m = /ASA\s*(V|IV|III|II|I)\b/i.exec(texto || "");
+  return m ? { I: 1, II: 2, III: 3, IV: 4, V: 5 }[m[1].toUpperCase()] : 0;
+};
+
 const fmtNum = (n, casas = 2) => {
   if (!Number.isFinite(n)) return "-";
   const c = n !== 0 && Math.abs(n) < 0.1 ? 3 : casas;
@@ -948,6 +954,8 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
       const pesoRef = Number.isFinite(pesoN) && pesoN > 0 ? pesoN : r.data.peso;
       const campos = { protocolo_mpa: [], protocolo_inducao: [], protocolo_manutencao: [], fluidoterapia: [] };
       const faseParaCampo = { mpa: "protocolo_mpa", inducao: "protocolo_inducao", manutencao: "protocolo_manutencao", fluidos: "fluidoterapia" };
+      // ASA III ou mais, ou com pré-medicação: a indução começa pela dose mínima e é titulada.
+      const iniciarPelaMinima = asaNumero(cirurgia?.classificacao_asa) >= 3 || (r.data.itens || []).some((it) => it.fase === "mpa");
       for (const it of r.data.itens || []) {
         const f = farmacos.find((x) => x.id === it.id);
         const campo = faseParaCampo[it.fase];
@@ -956,11 +964,12 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
           campos[campo].push(`[sugestão IA] ${f.nome}: ajustar no vaporizador, faixa usual ${fmtNum(f.dose_min)}–${fmtNum(f.dose_max)} % CAM — ${it.motivo || "conferir indicação"}`);
           continue;
         }
-        const doseSug = f.dose_padrao ?? f.dose_min;
+        const usarMinima = it.fase === "inducao" && iniciarPelaMinima;
+        const doseSug = usarMinima ? (f.dose_min ?? f.dose_padrao) : (f.dose_padrao ?? f.dose_min);
         const rr = calcularDose({ peso: pesoRef, dose: doseSug, unidadeDose: f.unidade_dose, conc: f.concentracao, unidadeConc: f.unidade_conc });
         if (!rr) continue;
         const vol = rr.volume !== null && !rr.porHora ? ` = ${fmtNum(rr.volume)} mL (${fmtNum(f.concentracao)} ${f.unidade_conc})` : "";
-        campos[campo].push(`[sugestão IA] ${f.nome}: ${fmtNum(doseSug)} ${f.unidade_dose} (${fmtNum(rr.total)} ${rr.unidadeTotal})${vol}${f.via ? `, ${f.via}` : ""} — ${it.motivo || "conferir indicação"}`);
+        campos[campo].push(`[sugestão IA] ${f.nome}: ${fmtNum(doseSug)} ${f.unidade_dose} (${fmtNum(rr.total)} ${rr.unidadeTotal})${vol}${f.via ? `, ${f.via}` : ""} — ${(it.motivo || "conferir indicação") + (usarMinima ? " Iniciar pela dose mínima e titular até o efeito." : "")}`);
       }
       const pendentes = Object.entries(campos).filter(([, linhas]) => linhas.length);
       const mantidos = pendentes.filter(([c]) => texto[c].trim()).map(([c]) => CAMPOS_FICHA.find(([k]) => k === c)?.[1] || c);
