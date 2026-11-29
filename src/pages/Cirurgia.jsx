@@ -1116,7 +1116,7 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
           {CAMPOS_FICHA.map(([campo, rotulo]) => (
             <div key={campo}>
               <label className="cx-label">{rotulo}</label>
-              <textarea className="cx-area" rows={5} value={texto[campo]} onChange={(e) => setTexto({ ...texto, [campo]: e.target.value })} />
+              <textarea className="cx-area" rows={5} style={{ fieldSizing: "content", minHeight: 110, overflow: "hidden", resize: "vertical" }} value={texto[campo]} onChange={(e) => setTexto({ ...texto, [campo]: e.target.value })} />
             </div>
           ))}
         </div>
