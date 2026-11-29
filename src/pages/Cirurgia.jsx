@@ -928,8 +928,8 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
     try {
       const r = await api.post(`/cirurgias/sugestao-protocolo/${cirurgia.id}`, {}, cfg());
       const pesoRef = Number.isFinite(pesoN) && pesoN > 0 ? pesoN : r.data.peso;
-      const campos = { protocolo_mpa: [], protocolo_inducao: [], protocolo_manutencao: [] };
-      const faseParaCampo = { mpa: "protocolo_mpa", inducao: "protocolo_inducao", manutencao: "protocolo_manutencao" };
+      const campos = { protocolo_mpa: [], protocolo_inducao: [], protocolo_manutencao: [], fluidoterapia: [] };
+      const faseParaCampo = { mpa: "protocolo_mpa", inducao: "protocolo_inducao", manutencao: "protocolo_manutencao", fluidos: "fluidoterapia" };
       for (const it of r.data.itens || []) {
         const f = farmacos.find((x) => x.id === it.id);
         const campo = faseParaCampo[it.fase];
@@ -960,6 +960,8 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
   };
 
   const salvarFicha = async () => {
+    const pendentesIa = Object.values(texto).some((v) => String(v).includes("[sugestão IA]"));
+    if (pendentesIa && !window.confirm("Há linhas da sugestão da IA ainda não conferidas nos campos do protocolo. Salvar mesmo assim?")) return;
     setErro(""); setSalvando(true);
     try {
       const r2 = await api.post("/cirurgias/fichas-anestesicas", { cirurgia_id: cirurgia.id, ...texto }, cfg());
