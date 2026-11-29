@@ -982,7 +982,7 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
         {hepatopata && (
           <div className="cx-alerta amar no-print" style={{ marginTop: 0, marginBottom: 12 }}>
             <MdWarning size={16} style={{ flexShrink: 0 }} />
-            <span><b>Suspeita de hepatopatia / shunt portossistêmico no prontuário.</b> Metabolização e depuração hepáticas reduzidas: evite benzodiazepínicos (ex.: diazepam, midazolam) e fármacos de metabolização hepática sem avaliação, prefira doses menores e titulação, confira glicemia, coagulação e albumina antes de anestesiar e monitore a temperatura. O veterinário define o protocolo.</span>
+            <span><b>Suspeita de hepatopatia / shunt portossistêmico no prontuário.</b> Metabolização e depuração hepáticas reduzidas: benzodiazepínicos (ex.: diazepam, midazolam) e fármacos de depuração hepática apresentam risco de acúmulo e sedação prolongada; em crise convulsiva, o uso é decisão do médico-veterinário, com titulação criteriosa e monitoramento. Prefira doses menores e titulação, confira glicemia, coagulação e albumina antes de anestesiar e monitore a temperatura. A definição do protocolo é do médico-veterinário.</span>
           </div>
         )}
 
