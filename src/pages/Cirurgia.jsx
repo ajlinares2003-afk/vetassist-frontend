@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MdLocalHospital, MdAutoAwesome, MdAdd, MdClose, MdEdit, MdRefresh, MdSearch, MdPlayArrow, MdCheckCircle, MdPrint, MdWarning, MdMedication, MdErrorOutline, MdPerson, MdVisibility } from "react-icons/md";
 import { FaDog, FaCat, FaHorse, FaDove, FaFish, FaFrog, FaBug } from "react-icons/fa";
@@ -226,6 +226,21 @@ const CSS = `
   .no-print { display: none !important; }
 }
 `;
+
+// Caixa de texto que cresce com o conteúdo (altura medida em JS, funciona em qualquer navegador).
+function AutoTextarea({ value, onChange, style, ...rest }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value]);
+  return (
+    <textarea ref={ref} className="cx-area" rows={3} value={value} onChange={onChange}
+      style={{ overflow: "hidden", resize: "none", minHeight: 110, boxSizing: "border-box", ...style }} {...rest} />
+  );
+}
 
 function ResumoClinico({ c, aberto = false }) {
   const [expandido, setExpandido] = useState(aberto);
@@ -1116,7 +1131,7 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
           {CAMPOS_FICHA.map(([campo, rotulo]) => (
             <div key={campo}>
               <label className="cx-label">{rotulo}</label>
-              <textarea className="cx-area" rows={5} style={{ fieldSizing: "content", minHeight: 110, overflow: "hidden", resize: "vertical" }} value={texto[campo]} onChange={(e) => setTexto({ ...texto, [campo]: e.target.value })} />
+              <AutoTextarea value={texto[campo]} onChange={(e) => setTexto({ ...texto, [campo]: e.target.value })} />
             </div>
           ))}
         </div>
