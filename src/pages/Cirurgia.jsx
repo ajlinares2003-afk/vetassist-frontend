@@ -805,7 +805,7 @@ function Cirurgia() {
               <div className="cx-grid">
                 <div><label className="cx-label">Nome (com apresentação) *</label><input className="cx-input" value={farmacoForm.nome} onChange={(e) => setFarmacoForm({ ...farmacoForm, nome: e.target.value })} placeholder="Ex: Propofol 10 mg/mL" /></div>
                 <div><label className="cx-label">Classe *</label>
-                  <select className="cx-select" value={farmacoForm.classe} onChange={(e) => setFarmacoForm({ ...farmacoForm, classe: e.target.value })}>{Object.entries(CLASSES).map(([k, v]) => <option key={k} value={k}>{v.rotulo}</option>)}</select></div>
+                  <select className="cx-select" value={farmacoForm.classe} onChange={(e) => setFarmacoForm({ ...farmacoForm, classe: e.target.value })}>{[...new Set([...Object.keys(CLASSES), ...farmacos.map((x) => x.classe).filter(Boolean), farmacoForm.classe])].map((k) => <option key={k} value={k}>{CLASSES[k]?.rotulo || k}</option>)}</select></div>
                 <div><label className="cx-label">Espécie *</label>
                   <select className="cx-select" value={farmacoForm.especie} onChange={(e) => setFarmacoForm({ ...farmacoForm, especie: e.target.value })}><option value="CANINO">Cão</option><option value="FELINO">Gato</option></select></div>
                 <div><label className="cx-label">Unidade da dose *</label>
