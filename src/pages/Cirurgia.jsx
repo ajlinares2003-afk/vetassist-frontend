@@ -857,6 +857,8 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [mForm, setMForm] = useState({ tempo_minutos: "", frequencia_cardiaca: "", frequencia_respiratoria: "", temperatura: "", spo2: "", pas: "", pad: "" });
+  const [sugerindoProtocolo, setSugerindoProtocolo] = useState(false);
+  const [avisoProtocolo, setAvisoProtocolo] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -919,6 +921,42 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
     const campo = CLASSES[f.classe]?.campo || "protocolo_manutencao";
     setTexto((t) => ({ ...t, [campo]: t[campo] ? `${t[campo]}\n${linha}` : linha }));
     setFarmacoId(""); setDose(""); setConc("");
+  };
+
+  const sugerirProtocolo = async () => {
+    setErro(""); setAvisoProtocolo(""); setSugerindoProtocolo(true);
+    try {
+      const r = await api.post(`/cirurgias/sugestao-protocolo/${cirurgia.id}`, {}, cfg());
+      const pesoRef = Number.isFinite(pesoN) && pesoN > 0 ? pesoN : r.data.peso;
+      const campos = { protocolo_mpa: [], protocolo_inducao: [], protocolo_manutencao: [] };
+      const faseParaCampo = { mpa: "protocolo_mpa", inducao: "protocolo_inducao", manutencao: "protocolo_manutencao" };
+      for (const it of r.data.itens || []) {
+        const f = farmacos.find((x) => x.id === it.id);
+        const campo = faseParaCampo[it.fase];
+        if (!f || !campo) continue;
+        const doseSug = f.dose_padrao ?? f.dose_min;
+        const rr = calcularDose({ peso: pesoRef, dose: doseSug, unidadeDose: f.unidade_dose, conc: f.concentracao, unidadeConc: f.unidade_conc });
+        if (!rr) continue;
+        const vol = rr.volume !== null && !rr.porHora ? ` = ${fmtNum(rr.volume)} mL (${fmtNum(f.concentracao)} ${f.unidade_conc})` : "";
+        campos[campo].push(`[sugestão IA] ${f.nome}: ${fmtNum(doseSug)} ${f.unidade_dose} (${fmtNum(rr.total)} ${rr.unidadeTotal})${vol}${f.via ? `, ${f.via}` : ""} — ${it.motivo || "conferir indicação"}`);
+      }
+      const pendentes = Object.entries(campos).filter(([, linhas]) => linhas.length);
+      const mantidos = pendentes.filter(([c]) => texto[c].trim()).map(([c]) => CAMPOS_FICHA.find(([k]) => k === c)?.[1] || c);
+      setTexto((t) => {
+        const novo = { ...t };
+        pendentes.forEach(([c, linhas]) => { if (!t[c].trim()) novo[c] = linhas.join("\n"); });
+        return novo;
+      });
+      setAvisoProtocolo(
+        mantidos.length
+          ? `Campos já preenchidos foram mantidos (${mantidos.join(", ")}). Limpe-os para receber a sugestão.`
+          : (pendentes.length ? "Sugestão preenchida. Confira cada linha, troque o peso e a via se necessário, e retire o marcador [sugestão IA] ao validar." : "A IA não gerou linhas utilizáveis para este caso.")
+      );
+    } catch (error) {
+      setErro(erroApi(error, "Não foi possível gerar a sugestão de protocolo."));
+    } finally {
+      setSugerindoProtocolo(false);
+    }
   };
 
   const salvarFicha = async () => {
@@ -1065,6 +1103,11 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
           </div>
         </div>
 
+        <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+          <span style={{ fontSize: 12, color: "#64748b" }}>Rascunho da IA a partir da biblioteca validada. Confira doses e via antes de salvar.</span>
+          <button type="button" className="cx-btn claro" disabled={sugerindoProtocolo} onClick={sugerirProtocolo}>{sugerindoProtocolo ? "Sugerindo..." : "Sugerir protocolo (IA)"}</button>
+        </div>
+        {avisoProtocolo && <div className="no-print" style={{ fontSize: 12.5, color: "#3730a3", marginBottom: 8 }}>{avisoProtocolo}</div>}
         <div className="cx-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
           {CAMPOS_FICHA.map(([campo, rotulo]) => (
             <div key={campo}>
