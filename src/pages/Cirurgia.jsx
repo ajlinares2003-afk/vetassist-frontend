@@ -24,6 +24,7 @@ const CLASSES = {
   ANESTESICO_LOCAL: { rotulo: "Anestésico local / bloqueio", campo: "protocolo_manutencao" },
   ANTIBIOTICO_PROFILATICO: { rotulo: "Antibiótico profilático", campo: "protocolo_manutencao" },
   FLUIDOTERAPIA: { rotulo: "Fluidoterapia", campo: "fluidoterapia" },
+  "Manutenção (inalatória)": { rotulo: "Manutenção (inalatória)", campo: "protocolo_manutencao" },
 };
 const CAMPOS_FICHA = [
   ["protocolo_mpa", "Pré-anestesia e analgesia (MPA)"],
@@ -88,6 +89,7 @@ const fmtNum = (n, casas = 2) => {
 };
 
 const calcularDose = ({ peso, dose, unidadeDose, conc, unidadeConc }) => {
+  if (unidadeDose === "% CAM/manut") return null; // inalatórios: ajuste no vaporizador, sem cálculo
   if (!Number.isFinite(peso) || peso <= 0 || !Number.isFinite(dose) || dose <= 0) return null;
   const total = dose * peso;
   if (unidadeDose === "mL/kg/h") return { total, unidadeTotal: "mL/h", volume: null, porHora: true };
@@ -807,7 +809,7 @@ function Cirurgia() {
                 <div><label className="cx-label">Espécie *</label>
                   <select className="cx-select" value={farmacoForm.especie} onChange={(e) => setFarmacoForm({ ...farmacoForm, especie: e.target.value })}><option value="CANINO">Cão</option><option value="FELINO">Gato</option></select></div>
                 <div><label className="cx-label">Unidade da dose *</label>
-                  <select className="cx-select" value={farmacoForm.unidade_dose} onChange={(e) => setFarmacoForm({ ...farmacoForm, unidade_dose: e.target.value })}><option value="mg/kg">mg/kg</option><option value="mcg/kg">mcg/kg</option><option value="mL/kg">mL/kg</option><option value="mL/kg/h">mL/kg/h</option></select></div>
+                  <select className="cx-select" value={farmacoForm.unidade_dose} onChange={(e) => setFarmacoForm({ ...farmacoForm, unidade_dose: e.target.value })}><option value="mg/kg">mg/kg</option><option value="mcg/kg">mcg/kg</option><option value="mL/kg">mL/kg</option><option value="mL/kg/h">mL/kg/h</option><option value="% CAM/manut">% CAM/manut (vaporizador)</option></select></div>
                 <div><label className="cx-label">Dose mínima *</label><input className="cx-input" inputMode="decimal" value={farmacoForm.dose_min} onChange={(e) => setFarmacoForm({ ...farmacoForm, dose_min: e.target.value })} /></div>
                 <div><label className="cx-label">Dose máxima *</label><input className="cx-input" inputMode="decimal" value={farmacoForm.dose_max} onChange={(e) => setFarmacoForm({ ...farmacoForm, dose_max: e.target.value })} /></div>
                 <div><label className="cx-label">Dose padrão (sugerida)</label><input className="cx-input" inputMode="decimal" value={farmacoForm.dose_padrao} onChange={(e) => setFarmacoForm({ ...farmacoForm, dose_padrao: e.target.value })} /></div>
@@ -950,6 +952,10 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
         const f = farmacos.find((x) => x.id === it.id);
         const campo = faseParaCampo[it.fase];
         if (!f || !campo) continue;
+        if (f.unidade_dose === "% CAM/manut") {
+          campos[campo].push(`[sugestão IA] ${f.nome}: ajustar no vaporizador, faixa usual ${fmtNum(f.dose_min)}–${fmtNum(f.dose_max)} % CAM — ${it.motivo || "conferir indicação"}`);
+          continue;
+        }
         const doseSug = f.dose_padrao ?? f.dose_min;
         const rr = calcularDose({ peso: pesoRef, dose: doseSug, unidadeDose: f.unidade_dose, conc: f.concentracao, unidadeConc: f.unidade_conc });
         if (!rr) continue;
