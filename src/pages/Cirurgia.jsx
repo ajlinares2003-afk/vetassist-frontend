@@ -511,7 +511,7 @@ function Cirurgia() {
       dose_padrao: f.dose_padrao === "" ? null : num(f.dose_padrao),
       unidade_dose: f.unidade_dose,
       concentracao: f.concentracao === "" ? null : num(f.concentracao),
-      unidade_conc: f.concentracao === "" ? null : f.unidade_conc,
+      unidade_conc: f.concentracao === "" ? null : (String(f.unidade_conc || "").toLowerCase().startsWith("mcg") ? "mcg/mL" : "mg/mL"),
       via: f.via || null, observacoes: f.observacoes || null, ativo: f.ativo, validado: f.validado,
     };
     try {
