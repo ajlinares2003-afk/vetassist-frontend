@@ -234,7 +234,7 @@ function AutoTextarea({ value, onChange, style, ...rest }) {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + 2}px`;
+    el.style.height = `${el.scrollHeight + 24}px`; // folga de uma linha para não cortar o final
   }, [value]);
   return (
     <textarea ref={ref} className="cx-area" rows={3} value={value} onChange={onChange}
