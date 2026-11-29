@@ -1103,16 +1103,16 @@ function FichaAnestesica({ cirurgia, contexto, farmacos, cfg, erroApi, onFechar,
 
         <div className="cx-assina">
           <div style={{ borderTop: "1px solid #9ca3af", width: 260, margin: "0 auto 8px" }} />
-          <select className="cx-select no-print" style={{ marginBottom: 6 }} value="" onChange={(e) => {
+          <select className="cx-select no-print" style={{ width: "100%", marginBottom: 6 }} value="" onChange={(e) => {
             const v = veterinarios.find((x) => String(x.id) === e.target.value);
             if (v) setAnestesista({ nome: v.nome || "", crmv: v.crmv || "" });
           }}>
             <option value="">Selecionar anestesista cadastrado...</option>
             {veterinarios.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
           </select>
-          <input className="cx-input" style={{ textAlign: "center", fontWeight: 700 }} placeholder="Nome do(a) médico(a) veterinário(a) anestesista"
+          <input className="cx-input" style={{ width: "100%", textAlign: "left", fontWeight: 700 }} placeholder="Nome do(a) médico(a) veterinário(a) anestesista"
             value={anestesista.nome} onChange={(e) => setAnestesista({ ...anestesista, nome: e.target.value })} />
-          <input className="cx-input" style={{ textAlign: "center", fontSize: 12, marginTop: 4 }} placeholder="CRMV"
+          <input className="cx-input" style={{ width: "100%", textAlign: "left", fontSize: 12, marginTop: 4 }} placeholder="CRMV"
             value={anestesista.crmv} onChange={(e) => setAnestesista({ ...anestesista, crmv: e.target.value })} />
         </div>
 
