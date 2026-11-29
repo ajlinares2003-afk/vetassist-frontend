@@ -134,6 +134,8 @@ const CSS = `
 .cx-input, .cx-select, .cx-area { border: 1px solid #d1d5db; border-radius: 12px; background: #fff; font-size: 14px; color: #0f172a; outline: none; padding: 0 14px; font-family: inherit; width: 100%; }
 .cx-input, .cx-select { height: 44px; }
 .cx-area { padding: 10px 14px; resize: vertical; line-height: 1.5; }
+.ta-print { display: none; }
+@media print { .auto-ta { display: none !important; } .ta-print { display: block !important; white-space: pre-wrap; font-size: 13px; line-height: 1.5; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 12px; color: #0f172a; break-inside: avoid; } }
 .cx-busca .cx-input { padding-left: 40px; }
 .cx-input:focus, .cx-select:focus, .cx-area:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167,139,250,.28); }
 .cx-btn { display: inline-flex; align-items: center; gap: 7px; border: none; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: filter .15s, transform .15s; }
@@ -244,9 +246,13 @@ function AutoTextarea({ value, onChange, style, ...rest }) {
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight + 24}px`; // folga de uma linha para não cortar o final
   }, [value]);
+  // Na impressão o texto é mostrado num bloco comum, que quebra linhas na largura do papel.
   return (
-    <textarea ref={ref} className="cx-area" rows={3} value={value} onChange={onChange}
-      style={{ overflow: "hidden", resize: "none", minHeight: 110, boxSizing: "border-box", ...style }} {...rest} />
+    <>
+      <textarea ref={ref} className="cx-area auto-ta" rows={3} value={value} onChange={onChange}
+        style={{ overflow: "hidden", resize: "none", minHeight: 110, boxSizing: "border-box", ...style }} {...rest} />
+      <div className="ta-print">{value}</div>
+    </>
   );
 }
 
