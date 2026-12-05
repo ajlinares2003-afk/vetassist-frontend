@@ -1688,6 +1688,19 @@ function Consultas() {
   const estiloInputVital = { ...estiloInput, height: "38px" };
   const estiloAlertaVital = (alerta) => ({ ...estiloAlerta(alerta), height: "38px" });
 
+// PAS (mmHg): abaixo de 90 é hipotensão (vermelho); acima de 180, hipertensão (vermelho); entre 90 e 180, dentro do alerta (verde).
+// Limites de alerta, a validar pela veterinária.
+const avaliarPAS = (valor) => {
+  const v = parseFloat(String(valor).replace(",", "."));
+  if (isNaN(v)) return null;
+  if (v < 90) return { nivel: "baixo", texto: "Hipotensão (PAS abaixo de 90 mmHg): sinal de choque ou hipoperfusão" };
+  if (v > 180) return { nivel: "alto", texto: "Hipertensão (PAS acima de 180 mmHg)" };
+  return { nivel: "ok", texto: "Dentro do esperado" };
+};
+
+
+  const alertaPAS = avaliarPAS(pas);
+
   const renderCardVital = (id, rotulo, campo, referencia, alerta) => (
     <div
       style={{
@@ -1845,8 +1858,8 @@ function Consultas() {
                 )}
                 {renderCardVital(
                   "cns-pas", "PAS (mmHg)",
-                  <input id="cns-pas" type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} style={estiloAlertaVital(null)} />,
-                  "Opcional. Abaixo de 90 mmHg indica hipotensão.", null
+                  <input id="cns-pas" type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} style={estiloAlertaVital(alertaPAS)} />,
+                  "Opcional. Abaixo de 90 mmHg indica hipotensão.", alertaPAS
                 )}
                 {renderCardVital(
                   "cns-mucosas", "Mucosas",

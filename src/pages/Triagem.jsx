@@ -77,6 +77,16 @@ const estiloAlerta = (alerta) =>
     : estiloInput;
 
 // TPC: referências como "Até 2 segundos" (limite superior) ou faixa "1 - 2". Igual à tela de Atendimento.
+// PAS (mmHg): abaixo de 90 é hipotensão (vermelho); acima de 180, hipertensão (vermelho); entre 90 e 180, dentro do alerta (verde).
+// Limites de alerta, a validar pela veterinária.
+const avaliarPAS = (valor) => {
+  const v = parseFloat(String(valor).replace(",", "."));
+  if (isNaN(v)) return null;
+  if (v < 90) return { nivel: "baixo", texto: "Hipotensão (PAS abaixo de 90 mmHg): sinal de choque ou hipoperfusão" };
+  if (v > 180) return { nivel: "alto", texto: "Hipertensão (PAS acima de 180 mmHg)" };
+  return { nivel: "ok", texto: "Dentro do esperado" };
+};
+
 const avaliarTPC = (valor, refTexto) => {
   const v = parseFloat(valor);
   const t = String(refTexto || "");
@@ -681,6 +691,7 @@ function Triagem() {
   const alertaFR = semFaixaEtaria ? null : avaliarSinal(frequenciaRespiratoria, refsDinamicas.fr, "ir/min", " — reavaliar após repouso");
 
   const alertaTPC = avaliarTPC(tpcSegundos, refsDinamicas.tpc);
+  const alertaPAS = avaliarPAS(pas);
   const alertaMucosas = mucosas ? avaliarMucosas(mucosas) : null;
   const alertaDesidratacaoNivel = avaliarDesidratacao(desidratacao);
 
@@ -801,8 +812,9 @@ function Triagem() {
 
         <div>
           <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "4px", display: "block" }}>PAS (mmHg)</label>
-          <input type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} style={estiloAlerta(null)} placeholder="Ex: 120" />
+          <input type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} style={estiloAlerta(alertaPAS)} placeholder="Ex: 120" />
           <span style={{ fontSize: "10px", color: "#0284c7", display: "block", marginTop: "3px" }}>💡 Opcional. Abaixo de 90 mmHg indica hipotensão.</span>
+          {renderAlertaSinal(alertaPAS)}
         </div>
 
         <div>
