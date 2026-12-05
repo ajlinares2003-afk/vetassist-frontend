@@ -730,7 +730,7 @@ function Triagem() {
 
   const renderFormularioSinaisVitais = () => (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px", marginBottom: "16px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "16px", marginBottom: "16px" }}>
         
         {/* LINHA 1 */}
         <div>
@@ -817,18 +817,18 @@ function Triagem() {
           <span style={{ fontSize: "10px", color: "#0284c7", display: "block", marginTop: "3px" }}>{refsDinamicas.mucosasRef}</span>
           {alertaMucosas && alertaMucosas.nivel !== "ok" ? renderAlertaSinal(alertaMucosas) : null}
         </div>
-      </div>
 
-      {/* LINHA 3 */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px", marginBottom: "16px", alignItems: "start" }}>
         <div>
           <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "4px", display: "block" }}>Desidratação (%) — IA</label>
           <input type="number" value={desidratacao} onChange={(e) => setDesidratacao(e.target.value)} style={alertaDesidratacaoNivel ? estiloAlerta(alertaDesidratacaoNivel) : { ...estiloInput, backgroundColor: "#f0fdf4", color: "#166534", fontWeight: "600" }} placeholder="Auto-calculado..." />
           <span style={{ fontSize: "10px", color: "#0284c7", display: "block", marginTop: "3px" }}>💡 Normal: &lt; 5% (TPC/Mucosas)</span>
           {renderAlertaSinal(alertaDesidratacao)}
         </div>
+      </div>
 
-        <div style={{ gridColumn: "span 3" }}>
+      {/* LINHA 3 */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "16px", marginBottom: "16px" }}>
+        <div>
           <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "4px" }}>Queixa Principal *</label>
           <textarea 
             rows={3} 

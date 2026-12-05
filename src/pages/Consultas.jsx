@@ -1767,7 +1767,8 @@ function Consultas() {
             .cns-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: linear-gradient(135deg, #eef2ff, #f5f3ff); border: 1px solid #c7d2fe; border-radius: 18px; padding: 14px 18px; margin-bottom: 18px; }
             .cns-barra-acoes { position: sticky; bottom: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border: 1px solid #e2e8f0 !important; border-radius: 18px; padding: 12px 16px !important; box-shadow: 0 -10px 30px -18px rgba(15,23,42,.45); margin-top: 18px !important; }
             .cns-topo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
-            .cns-vitais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+            .cns-vitais { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+            @media (max-width: 900px) { .cns-vitais { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
             .cns-ia-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
             .cns-form input:focus-visible,
             .cns-form select:focus-visible,
@@ -1844,7 +1845,7 @@ function Consultas() {
                 )}
                 {renderCardVital(
                   "cns-pas", "PAS (mmHg)",
-                  <input id="cns-pas" type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} />,
+                  <input id="cns-pas" type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} style={estiloAlertaVital(null)} />,
                   "Opcional. Abaixo de 90 mmHg indica hipotensão.", null
                 )}
                 {renderCardVital(
