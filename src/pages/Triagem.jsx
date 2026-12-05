@@ -730,14 +730,14 @@ function Triagem() {
 
   const renderFormularioSinaisVitais = () => (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "16px", marginBottom: "16px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: "16px", marginBottom: "16px", alignItems: "start" }}>
         
         {/* LINHA 1 */}
         <div>
-          <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "4px", display: "block" }}>
-            👨‍⚕️ Veterinário Responsável *
+          <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "4px", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            Veterinário *
           </label>
-          <select value={usuarioIdVet} onChange={handleVeterinarioChange} style={estiloInput} required>
+          <select value={usuarioIdVet} onChange={handleVeterinarioChange} style={{ ...estiloInput, height: "38px" }} required>
             <option value="">Selecione o médico...</option>
             {veterinarios.map((v) => (
               <option key={v.id} value={v.id}>
