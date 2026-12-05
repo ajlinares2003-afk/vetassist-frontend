@@ -802,6 +802,7 @@ function Consultas() {
       if (frequenciaCardiaca) formData.append("frequencia_cardiaca", frequenciaCardiaca);
       if (frequenciaRespiratoria) formData.append("frequencia_respiratoria", frequenciaRespiratoria);
       if (tpcSegundos) formData.append("tpc_segundos", tpcSegundos);
+      if (pas) formData.append("pas", pas);
       if (mucosas) formData.append("mucosas", mucosas);
       if (ecc) formData.append("ecc", ecc);
       formData.append("solicitar_exames_preventivos", solicitarExamesPreventivos ? "true" : "false");
