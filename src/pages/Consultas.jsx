@@ -401,6 +401,7 @@ function Consultas() {
   const [frequenciaRespiratoria, setFrequenciaRespiratoria] = useState("");
   
   const [tpcSegundos, setTpcSegundos] = useState("");
+  const [pas, setPas] = useState("");
   const [mucosas, setMucosas] = useState("Normocoradas");
   const [ecc, setEcc] = useState(""); // Escore de Condição Corporal (1 a 9)
   const [observacoes, setObservacoes] = useState("");
@@ -757,6 +758,7 @@ function Consultas() {
       setFrequenciaRespiratoria(consulta.frequencia_respiratoria ?? dadosTriagem?.frequencia_respiratoria ?? "");
       setPesoAtendimento(consulta.peso_atendimento ?? dadosTriagem?.peso ?? "");
       setTpcSegundos(sinaisSalvos.tpc_segundos ?? dadosTriagem?.tpc_segundos ?? consulta.tpc_segundos ?? "");
+      setPas(sinaisSalvos.pas ?? dadosTriagem?.pas ?? consulta.pas ?? "");
       setMucosas(sinaisSalvos.mucosas ?? dadosTriagem?.mucosas ?? consulta.mucosas ?? "Normocoradas");
       setEcc(sinaisSalvos.ecc ?? dadosTriagem?.ecc ?? consulta.ecc ?? "");
       setIndicacaoCirurgia(Boolean(consulta.indicacao_cirurgia));
@@ -1293,6 +1295,7 @@ function Consultas() {
     setFrequenciaCardiaca("");
     setFrequenciaRespiratoria("");
     setTpcSegundos("");
+    setPas("");
     setMucosas("Normocoradas");
     setEcc("");
     setObservacoes("");
@@ -1432,7 +1435,7 @@ function Consultas() {
       let sinaisNaoGravados = false;
       if (idSalvo) {
         try {
-          await api.put(`/sinais-vitais/${idSalvo}`, { tpc_segundos: tpcSegundos !== "" ? Number(tpcSegundos) : null, mucosas: mucosas || null, ecc: ecc || null }, config);
+          await api.put(`/sinais-vitais/${idSalvo}`, { tpc_segundos: tpcSegundos !== "" ? Number(tpcSegundos) : null, pas: pas !== "" ? Number(pas) : null, mucosas: mucosas || null, ecc: ecc || null }, config);
         } catch (errSV) {
           sinaisNaoGravados = true;
           console.warn("Não foi possível gravar TPC/mucosas/ECC:", errSV);
@@ -1838,6 +1841,11 @@ function Consultas() {
                   "cns-tpc", "TPC (segundos)",
                   <input id="cns-tpc" type="number" step="0.1" min="0" value={tpcSegundos} onChange={(e) => setTpcSegundos(e.target.value)} style={estiloAlertaVital(alertaTPC)} />,
                   refTxt("tpc"), alertaTPC
+                )}
+                {renderCardVital(
+                  "cns-pas", "PAS (mmHg)",
+                  <input id="cns-pas" type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} />,
+                  "Opcional. Abaixo de 90 mmHg indica hipotensão.", null
                 )}
                 {renderCardVital(
                   "cns-mucosas", "Mucosas",

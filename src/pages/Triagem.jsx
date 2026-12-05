@@ -161,6 +161,7 @@ function Triagem() {
   const [frequenciaCardiaca, setFrequenciaCardiaca] = useState("");
   const [frequenciaRespiratoria, setFrequenciaRespiratoria] = useState("");
   const [tpcSegundos, setTpcSegundos] = useState("");
+  const [pas, setPas] = useState("");
   const [mucosas, setMucosas] = useState("Normocoradas");
   const [desidratacao, setDesidratacao] = useState("");
   const [queixaPrincipal, setQueixaPrincipal] = useState("");
@@ -172,6 +173,7 @@ function Triagem() {
   const emergenciaAuto = useRef(null);
   const temperaturaEstavel = useValorEstavel(temperatura);
   const tpcEstavel = useValorEstavel(tpcSegundos);
+  const pasEstavel = useValorEstavel(pas);
   const fcEstavel = useValorEstavel(frequenciaCardiaca);
   const frEstavel = useValorEstavel(frequenciaRespiratoria);
   const queixaEstavel = useValorEstavel(queixaPrincipal);
@@ -492,6 +494,7 @@ function Triagem() {
     setFrequenciaCardiaca("");
     setFrequenciaRespiratoria("");
     setTpcSegundos("");
+    setPas("");
     setMucosas("Normocoradas");
     setDesidratacao("");
     setQueixaPrincipal("");
@@ -571,6 +574,7 @@ function Triagem() {
         frequencia_cardiaca: frequenciaCardiaca ? parseInt(frequenciaCardiaca) : null,
         frequencia_respiratoria: frequenciaRespiratoria ? parseInt(frequenciaRespiratoria) : null,
         tpc_segundos: tpcSegundos !== "" && !isNaN(parseFloat(tpcSegundos)) ? parseFloat(tpcSegundos) : null,
+        pas: pasEstavel !== "" && !isNaN(parseInt(pasEstavel)) ? parseInt(pasEstavel) : null,
         mucosas: mucosas || "Normocoradas"
       };
 
@@ -649,6 +653,7 @@ function Triagem() {
         frequencia_cardiaca: frequenciaCardiaca ? parseInt(frequenciaCardiaca) : null,
         frequencia_respiratoria: frequenciaRespiratoria ? parseInt(frequenciaRespiratoria) : null,
         tpc_segundos: tpcSegundos !== "" && !isNaN(parseFloat(tpcSegundos)) ? parseFloat(tpcSegundos) : null,
+        pas: pas !== "" && !isNaN(parseInt(pas)) ? parseInt(pas) : null,
         mucosas: mucosas || "Normocoradas",
         desidratacao_percentual: desidratacao ? parseInt(desidratacao) : null,
         queixa_principal: queixaPrincipal,
@@ -792,6 +797,12 @@ function Triagem() {
           <input type="number" step="0.1" min="0" value={tpcSegundos} onChange={(e) => setTpcSegundos(e.target.value)} style={estiloAlerta(alertaTPC)} placeholder="Ex: 2" />
           <span style={{ fontSize: "10px", color: "#0284c7", display: "block", marginTop: "3px" }}>💡 {refsDinamicas.tpc}</span>
           {renderAlertaSinal(alertaTPC)}
+        </div>
+
+        <div>
+          <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "4px", display: "block" }}>PAS (mmHg)</label>
+          <input type="number" min="0" value={pas} onChange={(e) => setPas(e.target.value)} style={estiloAlerta(null)} placeholder="Ex: 120" />
+          <span style={{ fontSize: "10px", color: "#0284c7", display: "block", marginTop: "3px" }}>💡 Opcional. Abaixo de 90 mmHg indica hipotensão.</span>
         </div>
 
         <div>
