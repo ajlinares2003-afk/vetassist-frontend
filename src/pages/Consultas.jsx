@@ -2506,10 +2506,10 @@ const avaliarPAS = (valor) => {
                     <input value={a.medicamento || ""} onChange={(e) => alterarAplic(a._id, "medicamento", e.target.value)} placeholder="Medicamento (ex.: Maropitant solução injetável 10 mg/mL)" style={{ ...estiloInput, height: "34px", fontSize: "13px", fontWeight: 600, flex: 1 }} />
                     <button type="button" onClick={() => removerAplic(a._id)} title="Remover aplicação" style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: "15px", padding: "2px 4px" }}>🗑</button>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px", paddingLeft: "30px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr)", gap: "8px", paddingLeft: "30px" }}>
                     <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
                       Dose
-                      <input value={a.dosagem || ""} onChange={(e) => alterarAplic(a._id, "dosagem", e.target.value)} placeholder="Ex.: 1 mg/kg (2,85 mL)" style={{ ...estiloInput, height: "32px", fontSize: "12px" }} />
+                      <input value={a.dosagem || ""} onChange={(e) => alterarAplic(a._id, "dosagem", e.target.value)} placeholder="Ex.: 1 mg/kg (2,85 mL)" title={a.dosagem || ""} style={{ ...estiloInput, height: "32px", fontSize: "12px", textOverflow: "ellipsis" }} />
                     </label>
                     <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
                       Frequência
@@ -2517,7 +2517,7 @@ const avaliarPAS = (valor) => {
                     </label>
                     <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
                       Total para cobrança
-                      <input value={a.quantidade || ""} onChange={(e) => alterarAplic(a._id, "quantidade", e.target.value)} placeholder="Ex.: 1 (uma) aplicação · 2,85 mL" title="Quantidade usada para cobrar: nº de aplicações ou volume total em mL" style={{ ...estiloInput, height: "32px", fontSize: "12px" }} />
+                      <input value={a.quantidade || ""} onChange={(e) => alterarAplic(a._id, "quantidade", e.target.value)} placeholder="Ex.: 1 (uma) aplicação · 2,85 mL" title={a.quantidade || "Quantidade usada para cobrar: nº de aplicações ou volume total em mL"} style={{ ...estiloInput, height: "32px", fontSize: "12px", textOverflow: "ellipsis" }} />
                     </label>
                   </div>
                 </div>
