@@ -2488,8 +2488,8 @@ const avaliarPAS = (valor) => {
             )}
 
             {alertasReceita.length > 0 && (
-              <ul style={{ margin: "0 0 12px 0", padding: "10px 12px 10px 28px", backgroundColor: "#fffbeb", border: "1px solid #fcd34d", borderRadius: "8px", fontSize: "12px", color: "#78350f", lineHeight: 1.5 }}>
-                {alertasReceita.map((a, idx) => <li key={idx}>{a}</li>)}
+              <ul style={{ margin: "0 0 12px 0", padding: "12px 14px 12px 28px", backgroundColor: "#fffbeb", border: "1px solid #fcd34d", borderRadius: "8px", fontSize: "12px", color: "#78350f", lineHeight: 1.6, textAlign: "left", listStylePosition: "outside" }}>
+                {alertasReceita.map((a, idx) => <li key={idx} style={{ marginBottom: idx < alertasReceita.length - 1 ? "8px" : 0, paddingLeft: "4px", textAlign: "left" }}>{a}</li>)}
               </ul>
             )}
 
