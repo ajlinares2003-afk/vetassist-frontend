@@ -2499,13 +2499,27 @@ const avaliarPAS = (valor) => {
                 Ficam registradas no prontuário e entram na conta na finalização, com a quantidade abaixo (nº de aplicações ou mL).
               </div>
               {aplicClinica.length === 0 && <div style={{ fontSize: "13px", color: "#6b7280", marginBottom: "8px" }}>Nenhuma aplicação na clínica registrada.</div>}
-              {aplicClinica.map((a) => (
-                <div key={a._id} style={{ display: "grid", gridTemplateColumns: "1.6fr 1.6fr 1.1fr 2.8fr auto", gap: "6px", marginBottom: "6px", alignItems: "center" }}>
-                  <input value={a.medicamento || ""} onChange={(e) => alterarAplic(a._id, "medicamento", e.target.value)} placeholder="Medicamento" style={{ ...estiloInput, height: "34px", fontSize: "12px" }} />
-                  <input value={a.dosagem || ""} onChange={(e) => alterarAplic(a._id, "dosagem", e.target.value)} placeholder="Dose" style={{ ...estiloInput, height: "34px", fontSize: "12px" }} />
-                  <input value={a.frequencia || ""} onChange={(e) => alterarAplic(a._id, "frequencia", e.target.value)} placeholder="Frequência" style={{ ...estiloInput, height: "34px", fontSize: "12px" }} />
-                  <input value={a.quantidade || ""} onChange={(e) => alterarAplic(a._id, "quantidade", e.target.value)} placeholder="Ex.: 2 (duas) aplicações (total ≈ 3,07 mL)" title="Quantidade usada para cobrar: nº de aplicações ou volume total em mL" style={{ ...estiloInput, height: "34px", fontSize: "12px" }} />
-                  <button type="button" onClick={() => removerAplic(a._id)} title="Remover" style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: "16px" }}>🗑</button>
+              {aplicClinica.map((a, i) => (
+                <div key={a._id} style={{ border: "1px solid #ddd6fe", backgroundColor: "#fff", borderRadius: "8px", padding: "8px 10px", marginBottom: "8px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 700, color: "#6b21a8", minWidth: "22px" }}>{i + 1}.</span>
+                    <input value={a.medicamento || ""} onChange={(e) => alterarAplic(a._id, "medicamento", e.target.value)} placeholder="Medicamento (ex.: Maropitant solução injetável 10 mg/mL)" style={{ ...estiloInput, height: "34px", fontSize: "13px", fontWeight: 600, flex: 1 }} />
+                    <button type="button" onClick={() => removerAplic(a._id)} title="Remover aplicação" style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: "15px", padding: "2px 4px" }}>🗑</button>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px", paddingLeft: "30px" }}>
+                    <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
+                      Dose
+                      <input value={a.dosagem || ""} onChange={(e) => alterarAplic(a._id, "dosagem", e.target.value)} placeholder="Ex.: 1 mg/kg (2,85 mL)" style={{ ...estiloInput, height: "32px", fontSize: "12px" }} />
+                    </label>
+                    <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
+                      Frequência
+                      <input value={a.frequencia || ""} onChange={(e) => alterarAplic(a._id, "frequencia", e.target.value)} placeholder="Ex.: A cada 24 horas" style={{ ...estiloInput, height: "32px", fontSize: "12px" }} />
+                    </label>
+                    <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
+                      Total para cobrança
+                      <input value={a.quantidade || ""} onChange={(e) => alterarAplic(a._id, "quantidade", e.target.value)} placeholder="Ex.: 1 (uma) aplicação · 2,85 mL" title="Quantidade usada para cobrar: nº de aplicações ou volume total em mL" style={{ ...estiloInput, height: "32px", fontSize: "12px" }} />
+                    </label>
+                  </div>
                 </div>
               ))}
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "6px" }}>
