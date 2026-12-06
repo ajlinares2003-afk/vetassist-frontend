@@ -2504,7 +2504,7 @@ const avaliarPAS = (valor) => {
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                     <span style={{ fontSize: "11px", fontWeight: 700, color: "#6b21a8", minWidth: "22px" }}>{i + 1}.</span>
                     <input value={a.medicamento || ""} onChange={(e) => alterarAplic(a._id, "medicamento", e.target.value)} placeholder="Medicamento (ex.: Maropitant solução injetável 10 mg/mL)" style={{ ...estiloInput, height: "34px", fontSize: "13px", fontWeight: 600, flex: 1 }} />
-                    <button type="button" onClick={() => removerAplic(a._id)} title="Remover aplicação" style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: "15px", padding: "2px 4px" }}>🗑</button>
+                    <button type="button" onClick={() => removerAplic(a._id)} title="Remover aplicação" style={{ border: "1px solid #fecaca", background: "#fff", color: "#b91c1c", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: 600, padding: "5px 10px", whiteSpace: "nowrap" }}>Remover</button>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr)", gap: "8px", paddingLeft: "30px" }}>
                     <label style={{ fontSize: "11px", color: "#6b7280", display: "flex", flexDirection: "column", gap: "3px" }}>
